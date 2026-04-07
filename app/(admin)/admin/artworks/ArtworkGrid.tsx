@@ -4,12 +4,15 @@ import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { useTransition, useState } from 'react'
 import { deleteArtwork } from '@/lib/actions/artworks'
+import { ArtworkQRModal } from '@/components/admin/ArtworkQRModal'
 import { cn } from '@/lib/utils'
 import type { Artwork, Series } from '@/lib/types'
+
 
 interface SearchParams {
   series?: string
   sold?: string
+  exhibition?: string
   q?: string
 }
 
@@ -28,6 +31,7 @@ export function ArtworkGrid({ artworks, seriesList, searchParams }: Props) {
   const pathname = usePathname()
   const [, startTransition] = useTransition()
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [qrArtwork, setQrArtwork] = useState<ArtworkWithSeries | null>(null)
 
   function updateFilter(key: string, value: string) {
     const params = new URLSearchParams(searchParams as Record<string, string>)
@@ -106,8 +110,19 @@ export function ArtworkGrid({ artworks, seriesList, searchParams }: Props) {
           <option value="true">판매 완료</option>
         </select>
 
+        {/* 전시 배정 여부 필터 */}
+        <select
+          value={searchParams.exhibition ?? ''}
+          onChange={(e) => updateFilter('exhibition', e.target.value)}
+          className="border border-neutral-200 rounded-lg px-3 py-2 text-sm text-neutral-600 focus:outline-none focus:border-neutral-400"
+        >
+          <option value="">전시 전체</option>
+          <option value="assigned">전시 배정됨</option>
+          <option value="unassigned">전시 미배정</option>
+        </select>
+
         {/* 필터 리셋 */}
-        {(searchParams.series || searchParams.sold) && (
+        {(searchParams.series || searchParams.sold || searchParams.exhibition) && (
           <button
             onClick={() => router.push(pathname)}
             className="text-xs text-neutral-400 hover:text-neutral-700 transition-colors"
@@ -197,6 +212,14 @@ export function ArtworkGrid({ artworks, seriesList, searchParams }: Props) {
                     <div className="w-px h-3 bg-neutral-100" />
                     <button
                       type="button"
+                      onClick={() => setQrArtwork(artwork)}
+                      className="flex-1 text-xs text-neutral-400 hover:text-neutral-700 transition-colors"
+                    >
+                      QR
+                    </button>
+                    <div className="w-px h-3 bg-neutral-100" />
+                    <button
+                      type="button"
                       onClick={() => handleDelete(artwork)}
                       className="flex-1 text-xs text-neutral-400 hover:text-red-500 transition-colors"
                     >
@@ -208,6 +231,14 @@ export function ArtworkGrid({ artworks, seriesList, searchParams }: Props) {
             )
           })}
         </div>
+      )}
+
+      {/* QR 모달 */}
+      {qrArtwork && (
+        <ArtworkQRModal
+          artwork={qrArtwork}
+          onClose={() => setQrArtwork(null)}
+        />
       )}
     </>
   )

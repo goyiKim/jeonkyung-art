@@ -26,6 +26,51 @@ function parseAwardsFromForm(formData: FormData): Award[] {
   return awards
 }
 
+// ─── QR URL 저장 ──────────────────────────────────────────────────────────────
+
+export async function saveArtworkQrUrl(id: string, qrUrl: string) {
+  const supabase = createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('Unauthorized')
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { error } = await (supabase.from('artworks') as any)
+    .update({ qr_url: qrUrl })
+    .eq('id', id)
+  if (error) throw new Error((error as { message: string }).message)
+
+  revalidatePath(`/admin/artworks/${id}`)
+}
+
+// ─── 전시 배정 저장 (artwork 기준, 전체 교체) ────────────────────────────────
+
+export async function saveArtworkExhibitionLinks(
+  artworkId: string,
+  exhibitionIds: string[],
+) {
+  const supabase = createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('Unauthorized')
+
+  // 기존 배정 삭제
+  const { error: delErr } = await supabase
+    .from('exhibition_artworks')
+    .delete()
+    .eq('artwork_id', artworkId)
+  if (delErr) throw new Error(delErr.message)
+
+  if (exhibitionIds.length === 0) return
+
+  const rows = exhibitionIds.map((exhibition_id, index) => ({
+    exhibition_id,
+    artwork_id: artworkId,
+    display_order: index,
+  }))
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { error: insErr } = await (supabase.from('exhibition_artworks') as any).insert(rows)
+  if (insErr) throw new Error(insErr.message)
+}
+
 // ─── 작품 생성 ────────────────────────────────────────────────────────────────
 
 export async function createArtwork(formData: FormData) {
@@ -57,6 +102,12 @@ export async function createArtwork(formData: FormData) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const result = await (supabase.from('artworks') as any).insert(payload).select('id').single()
   if (result.error) throw new Error(result.error.message)
+
+  // 전시 배정 저장
+  const exhibitionIds = formData.getAll('exhibition_id') as string[]
+  if (exhibitionIds.length > 0) {
+    await saveArtworkExhibitionLinks(result.data.id, exhibitionIds)
+  }
 
   revalidatePath('/admin/artworks')
   redirect(`/admin/artworks/${result.data.id}`)
@@ -92,6 +143,10 @@ export async function updateArtwork(id: string, formData: FormData) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { error } = await (supabase.from('artworks') as any).update(payload).eq('id', id)
   if (error) throw new Error(error.message)
+
+  // 전시 배정 저장 (전체 교체)
+  const exhibitionIds = formData.getAll('exhibition_id') as string[]
+  await saveArtworkExhibitionLinks(id, exhibitionIds)
 
   revalidatePath('/admin/artworks')
   revalidatePath(`/admin/artworks/${id}`)

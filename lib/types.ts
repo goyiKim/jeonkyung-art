@@ -84,6 +84,7 @@ export interface Database {
           is_published: boolean
           order_index: number
           awards: Json           // 실제 값은 Award[]
+          qr_url: string | null
           created_at: string
           updated_at: string
         }
@@ -107,6 +108,7 @@ export interface Database {
           is_published?: boolean
           order_index?: number
           awards?: Json
+          qr_url?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -130,6 +132,7 @@ export interface Database {
           is_published?: boolean
           order_index?: number
           awards?: Json
+          qr_url?: string | null
           updated_at?: string
         }
       }

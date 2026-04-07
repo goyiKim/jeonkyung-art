@@ -5,10 +5,10 @@ import type { Series } from '@/lib/types'
 export default async function NewArtworkPage() {
   const supabase = createClient()
 
-  const { data: seriesList } = await supabase
-    .from('series')
-    .select('*')
-    .order('order_index')
+  const [{ data: rawSeries }, { data: rawExhibitions }] = await Promise.all([
+    supabase.from('series').select('*').order('order_index'),
+    (supabase as any).from('exhibitions').select('id, title, title_en, slug, start_date, end_date').order('start_date', { ascending: false }),
+  ])
 
   return (
     <div className="max-w-4xl">
@@ -17,7 +17,11 @@ export default async function NewArtworkPage() {
         <p className="text-sm text-neutral-400 mt-0.5">새 작품을 등록합니다.</p>
       </div>
 
-      <ArtworkForm seriesList={(seriesList as Series[]) ?? []} />
+      <ArtworkForm
+        seriesList={(rawSeries as Series[]) ?? []}
+        exhibitionsList={rawExhibitions ?? []}
+        artworkExhibitionIds={[]}
+      />
     </div>
   )
 }

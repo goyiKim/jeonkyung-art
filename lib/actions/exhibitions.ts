@@ -21,6 +21,43 @@ function slugify(text: string) {
     .trim()
 }
 
+// ─── 전시 인라인 생성 (반환값 포함) ──────────────────────────────────────────
+
+interface InlineExhibitionData {
+  title: string
+  title_en?: string
+  venue?: string
+  start_date?: string
+  end_date?: string
+  slug?: string
+}
+
+export async function createExhibitionAndReturn(data: InlineExhibitionData) {
+  const { supabase } = await getAuthUser()
+
+  const slug = data.slug?.trim() || slugify(data.title)
+  const payload: ExhibitionInsert = {
+    slug,
+    title: data.title.trim(),
+    title_en: data.title_en?.trim() || null,
+    venue: data.venue?.trim() || null,
+    start_date: data.start_date || null,
+    end_date: data.end_date || null,
+    status: 'draft',
+    is_public: false,
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data: created, error } = await (supabase.from('exhibitions') as any)
+    .insert(payload)
+    .select('id, title, title_en, slug')
+    .single()
+  if (error) throw new Error(error.message)
+
+  revalidatePath('/admin/exhibitions')
+  return created as { id: string; title: string; title_en: string | null; slug: string }
+}
+
 // ─── 생성 ─────────────────────────────────────────────────────────────────────
 
 export async function createExhibition(formData: FormData) {

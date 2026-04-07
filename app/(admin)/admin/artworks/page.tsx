@@ -6,6 +6,7 @@ import type { Series } from '@/lib/types'
 interface SearchParams {
   series?: string
   sold?: string
+  exhibition?: string   // 'assigned' | 'unassigned'
   q?: string
 }
 
@@ -22,29 +23,40 @@ export default async function ArtworksPage({ searchParams }: Props) {
     .select('id, name')
     .order('order_index')
 
-  // 작품 쿼리 — 필터 적용
-  let query = supabase
+  // 전시 배정 필터: 전시에 배정된 artwork_id 목록 조회
+  let assignedIds: string[] | null = null
+  if (searchParams.exhibition === 'assigned' || searchParams.exhibition === 'unassigned') {
+    const { data: links } = await supabase
+      .from('exhibition_artworks')
+      .select('artwork_id')
+    const ids = (links ?? []).map((l: { artwork_id: string }) => l.artwork_id)
+    assignedIds = ids.filter((id: string, idx: number) => ids.indexOf(id) === idx)
+  }
+
+  // 작품 쿼리
+  let query = (supabase as any)
     .from('artworks')
     .select('*, series(id, name)', { count: 'exact' })
     .order('order_index', { ascending: true })
 
-  if (searchParams.series) {
-    query = query.eq('series_id', searchParams.series)
-  }
-  if (searchParams.sold === 'true') {
-    query = query.eq('is_sold', true)
-  } else if (searchParams.sold === 'false') {
-    query = query.eq('is_sold', false)
-  }
-  if (searchParams.q) {
-    query = query.ilike('title', `%${searchParams.q}%`)
+  if (searchParams.series) query = query.eq('series_id', searchParams.series)
+  if (searchParams.sold === 'true') query = query.eq('is_sold', true)
+  else if (searchParams.sold === 'false') query = query.eq('is_sold', false)
+  if (searchParams.q) query = query.ilike('title', `%${searchParams.q}%`)
+
+  if (assignedIds !== null) {
+    if (searchParams.exhibition === 'assigned') {
+      if (assignedIds.length > 0) query = query.in('id', assignedIds)
+      else query = query.in('id', ['__none__']) // 결과 0건
+    } else {
+      if (assignedIds.length > 0) query = query.not('id', 'in', `(${assignedIds.map(id => `"${id}"`).join(',')})`)
+    }
   }
 
   const { data: artworks, count } = await query
 
   return (
     <div>
-      {/* 헤더 */}
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-lg font-medium text-neutral-800">작품 관리</h1>
@@ -61,7 +73,6 @@ export default async function ArtworksPage({ searchParams }: Props) {
         </Link>
       </div>
 
-      {/* 필터 + 검색 — Client Component */}
       <ArtworkGrid
         artworks={artworks ?? []}
         seriesList={(seriesList as Pick<Series, 'id' | 'name'>[]) ?? []}

@@ -11,6 +11,28 @@ async function getAuthUser() {
   return { supabase, user }
 }
 
+// ─── 생성 (반환값 포함, 인라인 UI용) ─────────────────────────────────────────
+
+export async function createSeriesAndReturn(name: string, nameEn: string) {
+  const { supabase } = await getAuthUser()
+
+  const payload: SeriesInsert = {
+    name: name.trim(),
+    name_en: nameEn.trim() || null,
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data, error } = await (supabase.from('series') as any)
+    .insert(payload)
+    .select('id, name, name_en, order_index')
+    .single()
+  if (error) throw new Error(error.message)
+
+  revalidatePath('/admin/series')
+  revalidatePath('/admin/artworks')
+  return data as { id: string; name: string; name_en: string | null; order_index: number }
+}
+
 // ─── 생성 ─────────────────────────────────────────────────────────────────────
 
 export async function createSeries(formData: FormData) {

@@ -1,8 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { ArtworkForm } from '@/components/admin/ArtworkForm'
+import { ArtworkQRSection } from '@/components/admin/ArtworkQRModal'
 import type { Artwork, Series } from '@/lib/types'
 import { parseAwards } from '@/lib/types'
+
 
 interface Props {
   params: { id: string }
@@ -11,19 +13,24 @@ interface Props {
 export default async function EditArtworkPage({ params }: Props) {
   const supabase = createClient()
 
-  const [{ data: rawArtwork }, { data: seriesList }] = await Promise.all([
+  const [
+    { data: rawArtwork },
+    { data: rawSeries },
+    { data: rawExhibitions },
+    { data: rawLinks },
+  ] = await Promise.all([
     supabase.from('artworks').select('*').eq('id', params.id).single(),
     supabase.from('series').select('*').order('order_index'),
+    (supabase as any).from('exhibitions').select('id, title, title_en, slug, start_date, end_date').order('start_date', { ascending: false }),
+    supabase.from('exhibition_artworks').select('exhibition_id').eq('artwork_id', params.id),
   ])
 
   if (!rawArtwork) notFound()
 
-  // awards: Json → Award[] 변환
   const raw = rawArtwork as Omit<Artwork, 'awards'> & { awards: unknown }
-  const artwork: Artwork = {
-    ...raw,
-    awards: parseAwards(raw.awards),
-  }
+  const artwork: Artwork = { ...raw, awards: parseAwards(raw.awards) }
+
+  const artworkExhibitionIds = (rawLinks ?? []).map((r: { exhibition_id: string }) => r.exhibition_id)
 
   return (
     <div className="max-w-4xl">
@@ -34,8 +41,15 @@ export default async function EditArtworkPage({ params }: Props) {
 
       <ArtworkForm
         artwork={artwork}
-        seriesList={(seriesList as Series[]) ?? []}
+        seriesList={(rawSeries as Series[]) ?? []}
+        exhibitionsList={rawExhibitions ?? []}
+        artworkExhibitionIds={artworkExhibitionIds}
       />
+
+      {/* QR 섹션 */}
+      <div className="max-w-4xl mt-2">
+        <ArtworkQRSection artwork={artwork} />
+      </div>
     </div>
   )
 }

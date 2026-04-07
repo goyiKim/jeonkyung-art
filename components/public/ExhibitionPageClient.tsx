@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { useRouter, usePathname } from 'next/navigation'
 import { parseAwards } from '@/lib/types'
 import type { ExhibitionWithArtworkSeries, ArtworkWithSeries, Award } from '@/lib/types'
 
@@ -275,14 +274,8 @@ interface Props {
 export function ExhibitionPageClient({ exhibition, initialLang, kakaoUrl }: Props) {
   const [lang, setLang] = useState<Lang>(initialLang)
   const [selectedArtwork, setSelectedArtwork] = useState<ArtworkWithSeries | null>(null)
-  const router = useRouter()
-  const pathname = usePathname()
 
-  const toggleLang = useCallback(() => {
-    const next: Lang = lang === 'ko' ? 'en' : 'ko'
-    setLang(next)
-    router.replace(`${pathname}?lang=${next}`, { scroll: false })
-  }, [lang, router, pathname])
+  useEffect(() => { setLang(initialLang) }, [initialLang])
 
   const closeModal = useCallback(() => setSelectedArtwork(null), [])
 
@@ -295,27 +288,8 @@ export function ExhibitionPageClient({ exhibition, initialLang, kakaoUrl }: Prop
       style={{ fontFamily: '"Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif' }}
     >
 
-      {/* ── 상단 바 ──────────────────────────────────────────────────────── */}
-      <div className="sticky top-0 z-30 bg-[#FAFAFA]/90 backdrop-blur-md border-b border-neutral-100">
-        <div className="max-w-5xl mx-auto px-5 h-12 flex items-center justify-between">
-          <span className="text-xs text-neutral-400 tracking-wide">전경 · Jeon Kyung</span>
-          <button
-            type="button"
-            onClick={toggleLang}
-            className="flex items-center gap-0 text-xs rounded-full border border-neutral-200 overflow-hidden"
-          >
-            <span className={`px-3 py-1.5 transition-colors ${lang === 'ko' ? 'bg-neutral-800 text-white' : 'text-neutral-400 hover:text-neutral-600'}`}>
-              KO
-            </span>
-            <span className={`px-3 py-1.5 transition-colors ${lang === 'en' ? 'bg-neutral-800 text-white' : 'text-neutral-400 hover:text-neutral-600'}`}>
-              EN
-            </span>
-          </button>
-        </div>
-      </div>
-
       {/* ── 헤더: 전시 정보 ──────────────────────────────────────────────── */}
-      <header className="max-w-3xl mx-auto px-6 pt-16 pb-14 text-center">
+      <header className="max-w-3xl mx-auto px-6 pt-12 pb-14 text-center">
         <p className="text-[10px] tracking-[0.35em] text-neutral-400 uppercase mb-5">
           {lang === 'en' ? 'Exhibition' : '전시'}
         </p>
