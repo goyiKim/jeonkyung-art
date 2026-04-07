@@ -40,7 +40,7 @@ export function Header() {
   const isActive = (href: string) => pathname.startsWith(href)
 
   const navItems = [
-    { href: '/works', label: 'Works' },
+    { href: '/', label: 'Works' },
     { href: '/exhibitions', label: lang === 'en' ? 'Exhibitions' : '전시' },
     { href: '/about', label: 'About' },
   ]
