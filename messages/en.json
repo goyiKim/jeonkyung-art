@@ -1,0 +1,63 @@
+{
+  "common": {
+    "artist": "Jeon Kyung",
+    "artistEn": "Jeon Kyung",
+    "tagline": "Oil Painting · Color Field Abstraction",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "back": "Back",
+    "loading": "Loading…",
+    "noItems": "No items found.",
+    "published": "Published",
+    "unpublished": "Unpublished",
+    "sold": "Sold"
+  },
+  "nav": {
+    "gallery": "Gallery",
+    "exhibitions": "Exhibitions",
+    "about": "About",
+    "contact": "Contact"
+  },
+  "artwork": {
+    "title": "Title",
+    "year": "Year",
+    "medium": "Medium",
+    "size": "Size",
+    "series": "Series",
+    "description": "Description",
+    "new": "Add Artwork",
+    "list": "Artworks"
+  },
+  "exhibition": {
+    "title": "Exhibition Title",
+    "venue": "Venue",
+    "period": "Period",
+    "status": {
+      "draft": "Draft",
+      "upcoming": "Upcoming",
+      "ongoing": "Ongoing",
+      "ended": "Ended"
+    },
+    "new": "New Exhibition",
+    "list": "Exhibitions",
+    "artworks": "Exhibited Artworks",
+    "addArtwork": "Add Artwork",
+    "qrGenerate": "Generate QR",
+    "publicPage": "Public Page"
+  },
+  "series": {
+    "name": "Series Name",
+    "new": "Add Series",
+    "list": "Series"
+  },
+  "admin": {
+    "dashboard": "Dashboard",
+    "login": "Login",
+    "logout": "Logout",
+    "email": "Email",
+    "password": "Password"
+  }
+}

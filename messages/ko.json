@@ -1,0 +1,63 @@
+{
+  "common": {
+    "artist": "전경",
+    "artistEn": "Jeon Kyung",
+    "tagline": "유화 · 색면 추상",
+    "save": "저장",
+    "cancel": "취소",
+    "delete": "삭제",
+    "edit": "수정",
+    "add": "추가",
+    "back": "뒤로",
+    "loading": "불러오는 중…",
+    "noItems": "항목이 없습니다.",
+    "published": "공개",
+    "unpublished": "비공개",
+    "sold": "판매완료"
+  },
+  "nav": {
+    "gallery": "갤러리",
+    "exhibitions": "전시",
+    "about": "작가 소개",
+    "contact": "연락처"
+  },
+  "artwork": {
+    "title": "제목",
+    "year": "연도",
+    "medium": "재료",
+    "size": "크기",
+    "series": "시리즈",
+    "description": "작품 설명",
+    "new": "작품 등록",
+    "list": "작품 목록"
+  },
+  "exhibition": {
+    "title": "전시명",
+    "venue": "장소",
+    "period": "기간",
+    "status": {
+      "draft": "초안",
+      "upcoming": "예정",
+      "ongoing": "진행중",
+      "ended": "종료"
+    },
+    "new": "전시 등록",
+    "list": "전시 목록",
+    "artworks": "전시 작품",
+    "addArtwork": "작품 추가",
+    "qrGenerate": "QR 생성",
+    "publicPage": "공개 페이지"
+  },
+  "series": {
+    "name": "시리즈명",
+    "new": "시리즈 추가",
+    "list": "시리즈 관리"
+  },
+  "admin": {
+    "dashboard": "대시보드",
+    "login": "로그인",
+    "logout": "로그아웃",
+    "email": "이메일",
+    "password": "비밀번호"
+  }
+}
