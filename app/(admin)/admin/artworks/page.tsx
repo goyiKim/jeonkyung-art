@@ -34,6 +34,7 @@ export default async function ArtworksPage({ searchParams }: Props) {
   }
 
   // 작품 쿼리
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let query = (supabase as any)
     .from('artworks')
     .select('*, series(id, name)', { count: 'exact' })

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useTransition, useEffect } from 'react'
+import { useState, useTransition, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { ImageUpload } from './ImageUpload'
 import { createArtwork, updateArtwork, deleteArtwork } from '@/lib/actions/artworks'

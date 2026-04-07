@@ -17,6 +17,7 @@ interface Props {
 export default async function ExhibitionsPage({ searchParams }: Props) {
   const supabase = createClient()
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: raw } = await (supabase as any)
     .from('exhibitions')
     .select('*, exhibition_artworks(count)')

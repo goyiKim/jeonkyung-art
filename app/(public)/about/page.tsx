@@ -20,6 +20,7 @@ export default async function AboutPage({ searchParams }: Props) {
   const supabase = createClient()
 
   // 전체 작품의 awards 수집
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: artworks } = await (supabase as any)
     .from('artworks')
     .select('awards')
@@ -39,6 +40,7 @@ export default async function AboutPage({ searchParams }: Props) {
   allAwards.sort((a, b) => b.year - a.year)
 
   // 전시 이력 (공개된 전시 전체)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: rawExhibitions } = await (supabase as any)
     .from('exhibitions')
     .select('id, slug, title, title_en, venue, venue_en, start_date, end_date, status, is_public')

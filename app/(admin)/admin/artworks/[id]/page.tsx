@@ -21,6 +21,7 @@ export default async function EditArtworkPage({ params }: Props) {
   ] = await Promise.all([
     supabase.from('artworks').select('*').eq('id', params.id).single(),
     supabase.from('series').select('*').order('order_index'),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabase as any).from('exhibitions').select('id, title, title_en, slug, start_date, end_date').order('start_date', { ascending: false }),
     supabase.from('exhibition_artworks').select('exhibition_id').eq('artwork_id', params.id),
   ])

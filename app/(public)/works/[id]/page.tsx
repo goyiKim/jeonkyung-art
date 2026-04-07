@@ -13,6 +13,7 @@ interface Props {
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const supabase = createClient()
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data } = await (supabase as any)
     .from('artworks')
     .select('title, title_en, image_url')
@@ -39,6 +40,7 @@ export default async function WorkDetailPage({ params, searchParams }: Props) {
   const supabase = createClient()
 
   // 작품 fetch (series 조인)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: rawArtwork } = await (supabase as any)
     .from('artworks')
     .select('*, series:series(id, name, name_en, description, description_en)')
@@ -51,12 +53,14 @@ export default async function WorkDetailPage({ params, searchParams }: Props) {
   const artwork = rawArtwork as unknown as ArtworkWithSeries
 
   // 이 작품이 포함된 전시 fetch
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: rawExhibitions } = await (supabase as any)
     .from('exhibition_artworks')
     .select('exhibition:exhibitions(id, slug, title, title_en, venue, start_date, end_date, status)')
     .eq('artwork_id', params.id)
 
   const exhibitions: Exhibition[] = (rawExhibitions ?? [])
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     .map((row: any) => row.exhibition)
     .filter(Boolean)
 
@@ -65,6 +69,7 @@ export default async function WorkDetailPage({ params, searchParams }: Props) {
   let nextArtwork: { id: string; title: string; title_en: string | null } | null = null
 
   if (artwork.series_id) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data: siblings } = await (supabase as any)
       .from('artworks')
       .select('id, title, title_en, order_index')
@@ -73,6 +78,7 @@ export default async function WorkDetailPage({ params, searchParams }: Props) {
       .order('order_index', { ascending: true })
 
     if (siblings) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const idx = (siblings as any[]).findIndex((s: any) => s.id === params.id)
       if (idx > 0) prevArtwork = siblings[idx - 1]
       if (idx < siblings.length - 1) nextArtwork = siblings[idx + 1]

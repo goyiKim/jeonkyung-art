@@ -7,6 +7,7 @@ export default async function NewArtworkPage() {
 
   const [{ data: rawSeries }, { data: rawExhibitions }] = await Promise.all([
     supabase.from('series').select('*').order('order_index'),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabase as any).from('exhibitions').select('id, title, title_en, slug, start_date, end_date').order('start_date', { ascending: false }),
   ])
 

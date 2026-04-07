@@ -93,10 +93,6 @@ async function buildDownloadCanvas(artwork: ArtworkInfo, qrDataUrl: string, publ
 
 // ─── QR 패널 핵심 로직 (공유) ─────────────────────────────────────────────────
 
-interface QRPanelCoreProps {
-  artwork: ArtworkInfo
-}
-
 function useQRPanel(artwork: ArtworkInfo) {
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(artwork.qr_url ?? null)
   const [publicUrl, setPublicUrl] = useState<string>('')
